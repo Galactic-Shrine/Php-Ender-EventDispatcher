@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace GalacticShrine\Ender\EventDispatcher;
 
+use GalacticShrine\Translation\Contracts\ExceptionMessages;
+
 /** Dispatches object events to listeners registered for their class, parents or interfaces. */
 final class EventDispatcher
 {
@@ -15,7 +17,14 @@ final class EventDispatcher
     public function AddListener(string $EventType, callable $Listener, int $Priority = 0): string
     {
         if ($EventType === '') {
-            throw new \InvalidArgumentException('Event type cannot be empty.');
+            $Exception = new \InvalidArgumentException('Event type cannot be empty.');
+            if (class_exists(ExceptionMessages::class)) {
+                ExceptionMessages::Attach(
+                    $Exception,
+                    'ender.event.type_required',
+                );
+            }
+            throw $Exception;
         }
         $Id = 'listener-' . ++$this->Sequence;
         $this->Listeners[$EventType][$Id] = [
